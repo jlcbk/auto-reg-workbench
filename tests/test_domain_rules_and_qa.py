@@ -48,12 +48,26 @@ class TestHomologationDomainRules(unittest.TestCase):
             normalize_substantive_content(new_txt),
         )
 
-        # Real technical limit change MUST remain distinct
+        # Real technical limit change MUST remain distinct (including decimal Chinese-unit values!)
         tighter = "整车整备质量增大不超过5%。"
         relaxed = "整车整备质量增大不超过8%。"
         self.assertNotEqual(
             normalize_substantive_content(tighter),
             normalize_substantive_content(relaxed),
+        )
+        # Recurring failure-mode guard: decimal measurements (1.5倍 / 3.5吨) must NOT collapse to CLAUSE_REF
+        self.assertNotEqual(
+            normalize_substantive_content("顶部抗压载荷为整备质量的1.5倍"),
+            normalize_substantive_content("顶部抗压载荷为整备质量的3.0倍"),
+        )
+        self.assertNotEqual(
+            normalize_substantive_content("总质量不超过3.5吨的货车"),
+            normalize_substantive_content("总质量不超过4.5吨的货车"),
+        )
+        # 1-dot clause references after context markers still normalize cleanly
+        self.assertEqual(
+            normalize_substantive_content("按5.3规定执行"),
+            normalize_substantive_content("按4.1规定执行"),
         )
 
     # QA Bug Tracker & Self-Evo Drills (BUG-20261119-001..005, BUG-20261120-001, BUG-20261121-001..005)

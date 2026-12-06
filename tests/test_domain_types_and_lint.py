@@ -81,8 +81,25 @@ class TestDomainTypesAndRepoLint(unittest.TestCase):
             self.assertEqual(len(errs), 1)
             self.assertIn("L6 Duplicate Doc", errs[0])
 
+    def test_repo_lint_catches_orphan_yaml_and_sys_path_mutation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "schemas").mkdir()
+            (root / "schemas" / "orphan.yaml").write_text("version: '1.0'\n", encoding="utf-8")
+            errs_yaml = repo_lint.check_orphan_schema_yamls(root)
+            self.assertEqual(len(errs_yaml), 1)
+            self.assertIn("L7 Orphan Schema YAML", errs_yaml[0])
+
+            (root / "engine").mkdir()
+            (root / "engine" / "bad_mod.py").write_text(
+                "import sys\nsys.path.insert(0, '/tmp')\n", encoding="utf-8"
+            )
+            errs_sys = repo_lint.check_engine_sys_path_mutations(root)
+            self.assertEqual(len(errs_sys), 1)
+            self.assertIn("L8 sys.path Mutation", errs_sys[0])
+
     def test_repo_lint_passes_on_current_repo(self) -> None:
-        errs = repo_lint.run_all_checks(PROJECT_ROOT, strict_docs=False)
+        errs = repo_lint.run_all_checks(PROJECT_ROOT, strict_docs=True)
         self.assertEqual(errs, [], f"Repo lint violations: {errs}")
 
 

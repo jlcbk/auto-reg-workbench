@@ -9,6 +9,8 @@ Checks:
   L4: SQLite ontology enum validation (when knowledge_base/homologation.db is present)
   L5: No Wingdings PUA bullet (\\uf06c) leaks in markdown docs
   L6: Zero byte-identical duplicate markdown SOP/rule files across docs/ and skills/
+  L7: No unexecuted orphan YAML specs in schemas/ (use engine/domain_types.py)
+  L8: No import-time sys.path mutations in engine/*.py modules
 """
 
 from __future__ import annotations
@@ -157,7 +159,48 @@ def check_duplicate_docs(root: Path = PROJECT_ROOT) -> list[str]:
     return errors
 
 
-def run_all_checks(root: Path = PROJECT_ROOT, strict_docs: bool = False) -> list[str]:
+def check_orphan_schema_yamls(root: Path = PROJECT_ROOT) -> list[str]:
+    """L7: Prevent unexecuted YAML spec drift; canonical types live in engine/domain_types.py."""
+    schemas_dir = root / "schemas"
+    if not schemas_dir.exists():
+        return []
+    return [
+        f"[L7 Orphan Schema YAML] {p.relative_to(root)}: define typed models in engine/domain_types.py instead"
+        for p in sorted(schemas_dir.rglob("*.y*ml"))
+    ]
+
+
+def check_engine_sys_path_mutations(root: Path = PROJECT_ROOT) -> list[str]:
+    """L8: Forbid top-level sys.path.insert/append mutations inside engine/*.py modules."""
+    errors: list[str] = []
+    engine_dir = root / "engine"
+    if not engine_dir.exists():
+        return errors
+    for py_file in sorted(engine_dir.glob("*.py")):
+        try:
+            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        except SyntaxError:
+            continue
+        for node in tree.body:
+            for sub in ast.walk(node):
+                if (
+                    isinstance(sub, ast.Call)
+                    and isinstance(sub.func, ast.Attribute)
+                    and sub.func.attr in ("insert", "append")
+                    and isinstance(sub.func.value, ast.Attribute)
+                    and sub.func.value.attr == "path"
+                    and isinstance(sub.func.value.value, ast.Name)
+                    and sub.func.value.value.id == "sys"
+                ):
+                    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.If)):
+                        errors.append(
+                            f"[L8 sys.path Mutation] {py_file.relative_to(root)}:{sub.lineno}: "
+                            "avoid import-time sys.path mutation in engine/ modules"
+                        )
+    return errors
+
+
+def run_all_checks(root: Path = PROJECT_ROOT, strict_docs: bool = True) -> list[str]:
     errors: list[str] = []
     errors.extend(check_syntax_and_escapes(root))
     errors.extend(check_resub_latex_safety(root))
@@ -166,18 +209,20 @@ def run_all_checks(root: Path = PROJECT_ROOT, strict_docs: bool = False) -> list
     errors.extend(check_pua_wingdings_leaks(root))
     if strict_docs:
         errors.extend(check_duplicate_docs(root))
+        errors.extend(check_orphan_schema_yamls(root))
+    errors.extend(check_engine_sys_path_mutations(root))
     return errors
 
 
 def main() -> int:
-    strict_docs = "--strict-docs" in sys.argv
+    strict_docs = "--no-strict-docs" not in sys.argv
     errors = run_all_checks(PROJECT_ROOT, strict_docs=strict_docs)
     if errors:
         print(f"FAIL: {len(errors)} lint violation(s):")
         for e in errors:
             print(f"  - {e}")
         return 1
-    scope = "L1-L6" if strict_docs else "L1-L5"
+    scope = "L1-L8" if strict_docs else "L1-L5,L8"
     print(f"OK: all repo lint checks passed ({scope}).")
     return 0
 
