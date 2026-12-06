@@ -96,11 +96,15 @@ def latex_to_clean_engineering_text(expr: str) -> str:
     """将行内或 HTML 表格中的 LaTeX 数学表达式转换为清爽、精准的工程文本/Unicode。"""
     s = expr.strip()
 
-    # 1. 剥离字体修饰包装 \mathrm{...}, \text{...}, \mathbf{...}, \mathit{...}, \operatorname{...}
+    # 1. 剥离字体修饰包装 \mathrm{...}, \text{...}, \mathbf{...}, \mathit{...}, \operatorname{...}（支持嵌套花括号如 \mathrm{m/s^{2}}）
     prev = None
     while prev != s:
         prev = s
-        s = re.sub(r"\\(?:mathrm|text|mathbf|mathit|rm|bf|it|operatorname|mathsf)\s*\{([^{}]*)\}", r"\1", s)
+        s = re.sub(
+            r"\\(?:mathrm|text|mathbf|mathit|rm|bf|it|operatorname|mathsf)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}",
+            r"\1",
+            s,
+        )
     s = re.sub(r"\\(?:left|right)\b", "", s)
 
     # 2. 处理温度 ^\circ C -> ℃
@@ -363,14 +367,14 @@ def normalize_inline_latex_and_tables(md: str) -> str:
         r"\1\n$$\n\n$$\n\2",
         md,
     )
-    # 撤销此前把普通中文段尾 "计算值：\n$$\n公式" 误拆出的空块 "$$\n\n$$"（仅当 $$ 前一行是中文正文、后两行是公式时）
-    md = re.sub(r"(?m)^([^\n$]*[\u4e00-\u9fff：:。，；）\)])\n\$\$\n\n\$\$\n", r"\1\n$$\n", md)
-    md = re.sub(r"(?m)\n\$\$\n\n\$\$\n([^\n$]*[\u4e00-\u9fff：:。，；])", r"\n$$\n\1", md)
-    # 仅归并真正的双层嵌套块（绝不合并两个独立公式之间的 $$\n\n$$）
+    # 先归并真正的双层嵌套块（避免单侧清理把对称嵌套块拆成奇数个 $$）
     prev_md = None
     while prev_md != md:
         prev_md = md
         md = re.sub(r"(?m)^\$\$\s*\n+\$\$\s*\n([^\n$][^$]*?)\n\$\$\s*\n+\$\$\s*$", r"$$\n\1\n$$", md)
+    # 撤销此前把普通中文段尾 "计算值：\n$$\n公式" 误拆出的空块 "$$\n\n$$"（仅当 $$ 前一行是中文正文、后两行是公式时）
+    md = re.sub(r"(?m)^([^\n$]*[\u4e00-\u9fff：:。，；）\)])\n\$\$\n\n\$\$\n", r"\1\n$$\n", md)
+    md = re.sub(r"(?m)\n\$\$\n\n\$\$\n([^\n$]*[\u4e00-\u9fff：:。，；])", r"\n$$\n\1", md)
 
     # Step B: 保护块级公式 $$...$$（仅做花括号与间距规整，不破坏复杂多行公式）
     block_placeholders: list[str] = []
