@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1040" width="100%" height="100%" style="background:#ffffff; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;">
+  <defs>
+    <!-- Arrow markers -->
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Title & Subtitle -->
+  <text x="660" y="44" text-anchor="middle" font-size="28" font-weight="700" fill="#1e293b">汽车法规 PDF → 结构化 Markdown 编译决策工作流</text>
+  <text x="660" y="74" text-anchor="middle" font-size="14.5" fill="#64748b">SHA256 增量去重  →  页面级图层与异常诊断  →  三级引擎按需分流  →  物理挖空与树状状态机精修  →  四层图谱入库</text>
+
+  <!-- Step 0: PDF Input + SHA256 Ledger -->
+  <rect x="370" y="96" width="580" height="54" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" filter="url(#shadow)"/>
+  <text x="660" y="120" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e1b4b">法规 PDF 输入 (inbox/) · SHA256 增量幂等账本校验</text>
+  <text x="660" y="140" text-anchor="middle" font-size="12" fill="#4338ca">比对 ingested_files_ledger.json 指纹：未变更文件秒级跳过，仅增量编译新增/修改 PDF</text>
+
+  <!-- Arrow 0 -> 1 -->
+  <line x1="660" y1="150" x2="660" y2="176" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- Step 1: Type & Anomaly Diagnosis -->
+  <rect x="130" y="180" width="1060" height="62" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <text x="660" y="206" text-anchor="middle" font-size="16" font-weight="700" fill="#3b0764">① 页面级类型诊断与疑难探针 (detect_anomalous_pages)</text>
+  <text x="660" y="229" text-anchor="middle" font-size="13" fill="#5b21b6">逐页检测：能否提取原生文字层？字体 ToUnicode CMap 是否完整？是否存在碎片化上下标公式 / 无线三线表？</text>
+
+  <!-- Three-way Branching Lines from Step 1 -->
+  <path d="M 660 242 L 660 258 M 245 258 L 1075 258" stroke="#64748b" stroke-width="2" fill="none"/>
+  <line x1="245" y1="258" x2="245" y2="282" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <line x1="660" y1="258" x2="660" y2="282" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <line x1="1075" y1="258" x2="1075" y2="282" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- ================= LEFT BRANCH: Tier 1 Vector Extraction (Green) ================= -->
+  <rect x="45" y="286" width="396" height="72" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <text x="245" y="315" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">text_safe · 原生矢量文字页 (约 85%)</text>
+  <text x="245" y="340" text-anchor="middle" font-size="12.5" fill="#047857">文字层完整可安全直提 · 含矢量线条表格</text>
+
+  <line x1="245" y1="358" x2="245" y2="384" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <rect x="45" y="388" width="396" height="122" rx="12" fill="#f0fdf4" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <text x="245" y="414" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">第 1 级：PyMuPDF + pdfplumber 协同直提</text>
+  <text x="62" y="440" font-size="12" fill="#1e293b">• <tspan font-weight="600">表格框物理挖空</tspan>：定位表格 (x0,top,x1,bottom)，剔除框内散字</text>
+  <text x="62" y="463" font-size="12" fill="#1e293b">• <tspan font-weight="600">边缘限定去页眉页脚</tspan>：绝不误删正文行间公式上标 (如 V² 的 2)</text>
+  <text x="62" y="486" font-size="12" fill="#1e293b">• <tspan font-weight="600">字体图层感知</tspan>：区分黑体 (FZHTK) 条标题与宋体 (FZSSK) 正文</text>
+
+  <line x1="245" y1="510" x2="245" y2="538" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="310" y="529" font-size="12" font-weight="600" fill="#0f766e">含复杂二维表 / 跨页表时</text>
+
+  <rect x="45" y="542" width="396" height="84" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2" stroke-dasharray="7,4" filter="url(#shadow)"/>
+  <text x="245" y="569" text-anchor="middle" font-size="14.5" font-weight="700" fill="#164e63">矢量网格二维重构与跨页续表缝合</text>
+  <text x="245" y="592" text-anchor="middle" font-size="12" fill="#155e75">自动推导 rowspan / colspan 合并单元格 → 原位嵌入 HTML &lt;table&gt;</text>
+  <text x="245" y="611" text-anchor="middle" font-size="12" fill="#155e75">识别「表X（续）」自动剥离重复表头，无损合并跨页大表</text>
+
+  <!-- ================= CENTER BRANCH: Tier 3 VLM Targeted Repair (Purple/Blue) ================= -->
+  <rect x="462" y="286" width="396" height="72" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" filter="url(#shadow)"/>
+  <text x="660" y="315" text-anchor="middle" font-size="15" font-weight="700" fill="#78350f">anomalous_page · 疑难公式/无线表页 (约 5%)</text>
+  <text x="660" y="340" text-anchor="middle" font-size="12.5" fill="#b45309">多行碎片化上下标数学公式 / 无线三线表 / 私有字库坏字</text>
+
+  <line x1="660" y1="358" x2="660" y2="384" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
+
+  <rect x="462" y="388" width="396" height="122" rx="12" fill="#faf5ff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <text x="660" y="414" text-anchor="middle" font-size="15" font-weight="700" fill="#4c1d95">第 3 级：OXR-1.0 视觉大模型单页靶向修复</text>
+  <text x="480" y="440" font-size="12" fill="#1e293b">• <tspan font-weight="600">按页精准抽检</tspan>：仅将异常页渲染为 200 DPI PNG 送入 VLM</text>
+  <text x="480" y="463" font-size="12" fill="#1e293b">• <tspan font-weight="600">防省略号死循环补丁</tspan>：设 repetition_penalty=1.08 (耗时 1.7s)</text>
+  <text x="480" y="486" font-size="12" fill="#1e293b">• <tspan font-weight="600">LaTeX 公式右编号规范化</tspan>：将「……(A.8)」转为 \tag{A.8}</text>
+
+  <rect x="462" y="542" width="396" height="84" rx="12" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2" stroke-dasharray="7,4" filter="url(#shadow)"/>
+  <text x="660" y="569" text-anchor="middle" font-size="14.5" font-weight="700" fill="#4c1d95">单页级 LaTeX 公式块与无线表原位替换</text>
+  <text x="660" y="592" text-anchor="middle" font-size="12" fill="#5b21b6">保留第 1 级精确条款骨架，仅将复杂分式/上下标公式块</text>
+  <text x="660" y="611" text-anchor="middle" font-size="12" fill="#5b21b6">(如 GB/T 13594 附着系数公式、MFDD 公式) 原位注入对应条款</text>
+
+  <line x1="660" y1="510" x2="660" y2="538" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
+
+  <!-- ================= RIGHT BRANCH: Tier 2 Full OCR Pipeline (Red -> Blue) ================= -->
+  <rect x="879" y="286" width="396" height="72" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1075" y="315" text-anchor="middle" font-size="15" font-weight="700" fill="#7f1d1d">encoding_broken / 纯图片扫描版 (约 10%)</text>
+  <text x="1075" y="340" text-anchor="middle" font-size="12.5" fill="#b91c1c">无原生文字图层 或 CMap 字库映射缺失导致乱码</text>
+
+  <line x1="1075" y1="358" x2="1075" y2="384" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="879" y="388" width="396" height="122" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1075" y="414" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">第 2 级：MinerU / PaddleOCR 全量版面识别</text>
+  <text x="897" y="440" font-size="12" fill="#1e293b">• <tspan font-weight="600">版面区域检测</tspan>：分离正文段落、标题、表格、插图与页眉页脚</text>
+  <text x="897" y="463" font-size="12" fill="#1e293b">• <tspan font-weight="600">光学字符与表格识别</tspan>：还原历史扫描版国标 (如 GB 1495 等)</text>
+  <text x="897" y="486" font-size="12" fill="#1e293b">• <tspan font-weight="600">阅读顺序重排</tspan>：输出连续 Markdown 文本流与页面结构 JSON</text>
+
+  <!-- Convergence Lines into Step 2 -->
+  <path d="M 245 626 L 245 650 L 660 650" stroke="#64748b" stroke-width="2" fill="none"/>
+  <path d="M 660 626 L 660 650" stroke="#64748b" stroke-width="2" fill="none"/>
+  <path d="M 1075 510 L 1075 650 L 660 650" stroke="#64748b" stroke-width="2" fill="none"/>
+  <line x1="660" y1="650" x2="660" y2="674" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- Step 2: Multi-Engine Fusion & Clause State Machine (Orange) -->
+  <rect x="130" y="678" width="1060" height="104" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.2" filter="url(#shadow)"/>
+  <text x="660" y="705" text-anchor="middle" font-size="16.5" font-weight="700" fill="#7c2d12">② 多工具加权融合与国标语法精修管线 (pdf_quality_pipeline.py 六大手段)</text>
+  <text x="165" y="731" font-size="13" fill="#1e293b">• <tspan font-weight="700" fill="#9a3412">树状单调递增状态机 (is_valid_tree_successor)</tspan>：严格校验候选条款号必须是当前条款在树上的合法后继，彻底杜绝条文内跨行引用被误切为新章节 (0跳号)</text>
+  <text x="165" y="753" font-size="13" fill="#1e293b">• <tspan font-weight="700" fill="#9a3412">断行上下标与折行标准名自动缝合</tspan>：自动将 m/s\n2 → m/s²、(4×10\n5) → 4×10⁵；将第 2 章《规范性引用文件》折行长标准名无缝拼接为单行</text>
+  <text x="165" y="775" font-size="13" fill="#1e293b">• <tspan font-weight="700" fill="#9a3412">全量异常门禁扫描 (scan_clause_anomalies)</tspan>：自动巡检跳号、未格式化公式、残留表格碎片、未闭合括号与孤立短行，生成质量审计报告</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="660" y1="782" x2="660" y2="808" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- Step 3: Output Markdown / JSON / 5D Tagging (Dark Slate) -->
+  <rect x="130" y="812" width="1060" height="72" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
+  <text x="660" y="840" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">③ 标准化编译产物输出：完整还原全文 Markdown (.md)  +  原版二维 HTML 表格  +  结构化条款树 (clauses.json)</text>
+  <text x="660" y="866" text-anchor="middle" font-size="13" fill="#334155">同步执行 O(N) 五维语义打标：规范性质 (应/不应/宜) · 适用车型 (M/N/O) · 动力类型 (ICE/BEV/HEV/FCV) · 定量物理限值三元组 · 17 大子系统桶</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="660" y1="884" x2="660" y2="910" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-gray)"/>
+
+  <!-- Step 4: Downstream Knowledge Base & Application (Soft Gray-Blue) -->
+  <rect x="130" y="914" width="1060" height="66" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="660" y="942" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e293b">④ 知识库合流与工程应用：SQLite 法典库 (homologation.db · 9,429 条)  ·  四层关联与冲突图谱  ·  Web 诊断工作台</text>
+  <text x="660" y="965" text-anchor="middle" font-size="12.5" fill="#475569">工信部《表1/附3》285 项视同规则自动挂载  |  新老款「去条款号搬家、重实质内容」比对去噪  |  5 大问答质量探针全自动漏洞追踪</text>
+
+  <!-- Legend at Bottom Right -->
+  <rect x="680" y="998" width="16" height="16" rx="3" fill="#059669"/>
+  <text x="703" y="1011" font-size="12.5" fill="#475569">第1级：矢量直提 + 坐标挖空</text>
+
+  <rect x="890" y="998" width="16" height="16" rx="3" fill="#7c3aed"/>
+  <text x="913" y="1011" font-size="12.5" fill="#475569">第2/3级：OCR 管道 + VLM 靶向修复</text>
+
+  <rect x="1140" y="998" width="16" height="16" rx="3" fill="#ea580c"/>
+  <text x="1163" y="1011" font-size="12.5" fill="#475569">状态机精修与输出</text>
+</svg>

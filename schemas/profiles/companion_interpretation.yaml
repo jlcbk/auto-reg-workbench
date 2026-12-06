@@ -1,0 +1,23 @@
+# 插件式文档抽取模板：伴生文件（编制说明 / 官方宣贯 / 内部各部门解读）
+# 作用：将非正文但决定实际执行尺度的关键信息，精确挂载到标准族和具体条款号上
+
+profile_id: "companion_interpretation"
+domain: "regulations"
+subtype: "companion_interpretation"
+description: "解析标准编制说明、起草组宣贯PPT/Word、检测机构执行尺度及内部解读，并与标准正文条款建立双向锚定"
+
+document_fields:
+  target_family_code: "所服务的标准主代号（如 'GB 7258'）"
+  target_edition_code: "所对应的标准版本阶段（如 '2026-draft-consultation' 或 '2026'）"
+  doc_role: "文件性质（compilation_explanation: 编制说明 | official_guide: 官方宣贯解读 | lab_execution_rule: 检测机构执行细则 | internal_dept_brief: 内部研发/认证解读）"
+  version_label: "解读文件自身版本（如 'v1.0 初版解读', 'v2.0 面向底盘部解读'）"
+  source_organization: "出具单位/部门"
+  publish_date: "出具日期"
+
+interpretation_item_fields:
+  linked_clause_ids: "所解释或关联的标准正文条款号列表（如 ['7.2.1', '11.2.8']）"
+  topic_title: "解读主题/修订点名称"
+  background_and_intent: "起草背景/修订原因（为什么改？之前行业出了什么事故或乱象？）"
+  execution_scale_detail: "具体实施尺度与操作说明（怎么测？边界情况怎么算？检测机构认什么证据？）"
+  test_and_homologation_impact: "对认证申报、视同判定或样车试验的直接影响说明"
+  open_ambiguities: "目前尚存疑、表述模糊或可在征求意见阶段争取放宽/明确的空间"

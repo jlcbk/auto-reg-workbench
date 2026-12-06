@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+inbox/
+knowledge_base/
+engine/_vision_ocr_bin
+skills/std-pdf-to-markdown-workbuddy.zip
+docs/*.png

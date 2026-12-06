@@ -1,0 +1,36 @@
+# 插件式文档抽取模板：检验报告与产品/认证实操数据 (Evidence & Product/SOP Profile)
+# 适用对象：客户/企业数据库中的强检报告、委托摸底报告、车型参数配置表、认证SOP及台架能力记录
+
+profile_id: "evidence_and_product"
+domain: "evidence"
+description: "将检验报告、实车参数与认证流程结构化，支撑『标准换版→报告失效预警』与『草案冲突自动检测』"
+
+# A. 检验报告抽取结构 (Test Report Card)
+test_report_fields:
+  report_number: "检验报告编号"
+  test_agency: "检测机构名称"
+  issue_date: "签发日期"
+  test_type: "检验类别（公告定型/强检 | CCC认证 | 环保检验 | 交通部达标 | 委托摸底）"
+  standard_family_code: "所依据的标准主代号（如 'GB 7258'、'GB 12676'）"
+  standard_edition_code: "报告签署时所依据的具体年代号/修改单（如 '2017+XG1+XG2'）"
+  tested_vehicle_or_part:
+    model_code: "受检车型型号或总成型号"
+    key_specs: "报告参数页中的关键受检参数键值对（用于同一型式/视同对比）"
+  test_items_results:
+    item_schema:
+      clause_id: "对应标准条款号"
+      item_name: "检验项目名称"
+      requirement_text: "报告所列标准要求"
+      measured_value: "实测数据/状态描述"
+      verdict: "单项结论（符合 / 不符合 / 不适用）"
+
+# B. 企业产品参数与认证实操边界结构 (Product & Homologation SOP Card)
+product_and_sop_fields:
+  entity_id: "车型平台代号或系统模块ID"
+  system_domain: "所属系统域"
+  current_design_params: "当前产品设计方案与技术参数范围（例如：采用隐藏式门把手、线控转向、无内后视镜CMS等）"
+  homologation_process_constraints:
+    test_lead_time_days: "该项认证/试验通常所需周期（天）"
+    sample_vehicle_cost: "所需样车或样件数量及改制难度"
+    common_bottlenecks: "实际认证操作中的历史卡点或容易产生歧义的环节"
+    modification_sensitivity: "若标准加严该指标，硬件开模/软件重构的代价等级（low / medium / high / blocker）"

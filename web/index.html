@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中国汽车法规准入与同一型式判定智能工作台 (2026版)</title>
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #263449;
+      --bg-input: #0b1120;
+      --border: #334155;
+      --border-focus: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-light: #38bdf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    header {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+    .brand-title h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .brand-title p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .stat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+    .stat-pill strong {
+      color: var(--accent-light);
+      margin-left: 3px;
+    }
+    .btn-config {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-config:hover {
+      border-color: var(--accent-light);
+      background: #2d3e58;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+      display: inline-block;
+    }
+    .status-dot.online {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      padding: 20px 24px;
+      flex: 1;
+      max-width: 1720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 1200px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .panel-header h2 {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Domain Classification Selector Matrix */
+    .selector-matrix {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .selector-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .selector-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 78px;
+      padding-top: 5px;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      flex: 1;
+    }
+    .filter-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .filter-pill:hover {
+      border-color: #64748b;
+      color: #fff;
+    }
+    .filter-pill.active {
+      background: rgba(2, 132, 199, 0.25);
+      border-color: var(--accent-light);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+    .subsystem-select {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      width: 100%;
+      max-width: 440px;
+      outline: none;
+    }
+    .subsystem-select:focus {
+      border-color: var(--accent-light);
+    }
+
+    /* Question Input Area */
+    .query-box {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .textarea-wrap {
+      position: relative;
+    }
+    textarea#questionInput {
+      width: 100%;
+      min-height: 92px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea#questionInput:focus {
+      border-color: var(--accent-light);
+    }
+    .query-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .preset-bar span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .preset-btn {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-light);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+    .btn-submit {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border: none;
+      color: #fff;
+      padding: 9px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-submit:hover { opacity: 0.93; }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Answer Display Canvas */
+    .answer-container {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      max-height: calc(100vh - 380px);
+      min-height: 420px;
+    }
+    .answer-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12px;
+    }
+    .meta-tag {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .meta-tag.purple {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(168, 85, 247, 0.35);
+      color: #c084fc;
+    }
+    .meta-tag.blue {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+    }
+
+    /* Markdown Rich Typography */
+    .md-body h2 {
+      font-size: 17px;
+      color: #38bdf8;
+      margin: 18px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .md-body h3 {
+      font-size: 15px;
+      color: #f1f5f9;
+      margin: 14px 0 8px;
+    }
+    .md-body h4 {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin: 10px 0 6px;
+    }
+    .md-body p {
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+    .md-body ul, .md-body ol {
+      margin: 6px 0 12px 22px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+    .md-body li { margin-bottom: 5px; }
+    .md-body code {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid #334155;
+      color: #7dd3fc;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+    .md-body blockquote {
+      background: rgba(2, 132, 199, 0.12);
+      border-left: 4px solid var(--accent-light);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 10px 0 14px;
+      font-size: 13.5px;
+      color: #e0f2fe;
+    }
+    .md-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 13px;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .md-body th, .md-body td {
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .md-body th {
+      background: rgba(51, 65, 85, 0.65);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    /* Right Panel: Evidence & Conflict Tabs */
+    .tabs-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.5);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 10px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active {
+      color: var(--accent-light);
+      border-bottom-color: var(--accent-light);
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .badge-count {
+      background: var(--bg-card);
+      color: var(--accent-light);
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .evidence-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+      max-height: calc(100vh - 190px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ev-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .ev-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ev-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .ev-std-badge {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-family: monospace;
+    }
+    .ev-content {
+      font-size: 12.8px;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .ev-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 12px;
+      white-space: normal;
+    }
+    .ev-content th, .ev-content td {
+      border: 1px solid #475569;
+      padding: 5px 8px;
+    }
+    .ev-content th {
+      background: #1e293b;
+    }
+    .conflict-card {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .conflict-card h4 {
+      color: #fca5a5;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+    .conflict-card ul {
+      margin-left: 18px;
+      font-size: 12.5px;
+      color: #f1f5f9;
+    }
+    .conflict-card li { margin-bottom: 5px; }
+    .conflict-advice {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border-left: 3px solid var(--success);
+      font-size: 12px;
+      color: #a7f3d0;
+    }
+
+    /* Modal for API Key Config */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 540px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .modal h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    .modal p.sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #cbd5e1;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--accent-light); }
+    .quick-presets {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">规</div>
+      <div class="brand-title">
+        <h1>中国汽车法规准入与同一型式判定智能工作台</h1>
+        <p>工信部2026《准入审查+附3视同法典》 · 国标/行标全文与二维表格库 · 跨部委冲突雷达</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="stats-bar">
+        <div class="stat-pill">已入库标准 <strong id="statEditions">45</strong> 部</div>
+        <div class="stat-pill">结构化条款 <strong id="statClauses">8,900</strong> 条</div>
+        <div class="stat-pill">附3视同规则 <strong id="statFu3">285</strong> 项</div>
+        <div class="stat-pill">跨标准引用 <strong id="statCitations">775</strong> 条</div>
+      </div>
+      <button class="btn-config" onclick="openIssuesModal()" style="margin-right:8px;">
+        <span>🐛 漏洞与纠错账本</span>
+      </button>
+      <button class="btn-config" onclick="openConfigModal()">
+        <span class="status-dot" id="apiStatusDot"></span>
+        <span id="apiStatusText">⚙️ 旗舰模型 API 配置</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Split Workspace -->
+  <div class="workspace">
+
+    <!-- Left Column: Domain Filters + Question Box + Answer -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>🎯 第一步：选择车型领域与审查场景（精准锚定适用法规）</h2>
+        <span style="font-size: 12px; color: var(--text-muted);">四层关系图谱自动连坐召回</span>
+      </div>
+
+      <!-- Multi-Dimensional Classification Matrix -->
+      <div class="selector-matrix">
+        <!-- Row 1: Vehicle Category -->
+        <div class="selector-row">
+          <div class="selector-label">1. 车辆分类</div>
+          <div class="pill-group" id="vehicleCategoryGroup">
+            <div class="filter-pill active" data-val="ALL">🌐 全车型综合</div>
+            <div class="filter-pill" data-val="PASSENGER_M1">🚗 乘用车 (M1)</div>
+            <div class="filter-pill" data-val="COMMERCIAL_TRUCK_N">🚛 商用货车/牵引车 (N1~N3)</div>
+            <div class="filter-pill" data-val="COMMERCIAL_BUS_M23">🚌 商用客车 (M2/M3)</div>
+            <div class="filter-pill" data-val="TRAILER_O">🚚 挂车/列车 (O1~O4)</div>
+            <div class="filter-pill" data-val="SPECIAL_VEHICLE">🚒 专项作业车/消防车</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Powertrain -->
+        <div class="selector-row">
+          <div class="selector-label">2. 动力总成</div>
+          <div class="pill-group" id="powertrainGroup">
+            <div class="filter-pill active" data-val="ALL">⚡ 全动力类型</div>
+            <div class="filter-pill" data-val="ICE">⛽ 传统燃油 (柴油/汽油)</div>
+            <div class="filter-pill" data-val="NEV_BEV_PHEV">🔋 新能源 (纯电BEV/插混/HEV)</div>
+            <div class="filter-pill" data-val="FCV_H2">💧 氢能 (燃料电池FCV/氢内燃机)</div>
+          </div>
+        </div>
+
+        <!-- Row 3: Homologation Scene -->
+        <div class="selector-row">
+          <div class="selector-label">3. 审查场景</div>
+          <div class="pill-group" id="sceneGroup">
+            <div class="filter-pill active" data-val="ALL">🧠 智能综合诊断</div>
+            <div class="filter-pill" data-val="SAMETYPE_EXEMPTION">⚖️ 同一型式/视同免做实验判定</div>
+            <div class="filter-pill" data-val="STANDARD_LIMIT_TEST">📐 强标技术限值与试验方法</div>
+            <div class="filter-pill" data-val="CROSS_MINISTRY_CONFLICT">🚨 跨部委双轨冲突核查 (工信/交通/公安/环保)</div>
+          </div>
+        </div>
+
+        <!-- Row 4: 16 Subsystem Buckets -->
+        <div class="selector-row">
+          <div class="selector-label">4. 子系统桶</div>
+          <select id="subsystemSelect" class="subsystem-select">
+            <option value="ALL">🔍 自动识别子系统（16大跨标准物理参数碰撞桶全开）</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Question Input & Real-World Presets -->
+      <div class="query-box">
+        <div class="textarea-wrap">
+          <textarea id="questionInput" placeholder="在此输入您的认证、准入、视同豁免或跨标准技术问题（例如：汽车转向机换了品牌但参数没变需要做实验吗？如果从3.5圈改成3圈对哪些实验有影响？）..."></textarea>
+        </div>
+        <div class="query-actions">
+          <div class="preset-bar">
+            <span>🔥 经典真题一键实测：</span>
+            <button class="preset-btn" onclick="loadPreset(1)">① 转向机换品牌 & 3.5圈改3圈</button>
+            <button class="preset-btn" onclick="loadPreset(2)">② AEBS 行人/自行车横穿双标对比</button>
+            <button class="preset-btn" onclick="loadPreset(3)">③ 座椅静态正面拉力 & 逃生解锁要求</button>
+            <button class="preset-btn" onclick="loadPreset(4)">④ 42吨/49吨/69吨牵引车油耗双轨对比</button>
+            <button class="preset-btn" onclick="loadPreset(5)">⑤ 重型车扩轴距 + 换轮胎视同判定</button>
+          </div>
+          <button class="btn-submit" id="submitBtn" onclick="submitQuestion()">
+            <span>🚀 开始法规诊断</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rich Markdown Answer Output -->
+      <div class="answer-container" id="answerContainer">
+        <div class="md-body" id="answerBody">
+          <h2>👋 欢迎使用中国汽车法规准入与同一型式判定智能工作台</h2>
+          <p>本系统底层直连 <strong>SQLite + FTS5 法规条款库（8,900 条款 / 480+ 二维表格）</strong> 与 <strong>工信部 2026 版《附3》同一型式判定法典（285 项 / 1,706 条原子判据）</strong>。</p>
+          <blockquote>
+            <strong>如何开始？</strong><br/>
+            1. 在上方点选您的 <strong>【车辆分类】</strong>（如乘用车、商用货车/牵引车、新能源等）与 <strong>【审查场景】</strong>；<br/>
+            2. 点击任意一道 <strong>【🔥 经典真题一键实测】</strong> 按钮或输入您的问题，即可体验四层关联图谱与跨部委冲突雷达；<br/>
+            3. 点击右上角 <strong>【⚙️ 旗舰模型 API 配置】</strong> 填入您的 Gemini API 赠金密钥（或 DeepSeek / 聚合网关密钥），即可开启高级旗舰模型推演！
+          </blockquote>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Live Evidence Cards & 2D HTML Tables & Conflict Radar -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>📚 法规原文证据链与原版二维表格核验区</h2>
+        <span style="font-size: 12px; color: var(--accent-light);">零幻觉 · 条款级溯源</span>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" onclick="switchTab('fu3')" id="tabBtn_fu3">
+          ⚖️ 《附3》视同条款 <span class="badge-count" id="count_fu3">0</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('clauses')" id="tabBtn_clauses">
+          📜 国标原文与二维表 <span class="badge-count" id="count_clauses">0</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('conflicts')" id="tabBtn_conflicts">
+          🚨 跨部委冲突预警 <span class="badge-count" id="count_conflicts">0</span>
+        </button>
+      </div>
+
+      <div class="evidence-body" id="tabContent_fu3">
+        <p style="color: var(--text-muted); font-size: 13px; text-align: center; margin-top: 40px;">
+          提交问题后，此处将实时展示命中的工信部 2026 版《附3》第XX项同一型式判定原文与原子判据。
+        </p>
+      </div>
+      <div class="evidence-body" id="tabContent_clauses" style="display: none;"></div>
+      <div class="evidence-body" id="tabContent_conflicts" style="display: none;"></div>
+    </div>
+
+  </div>
+
+  <!-- Flagship Model API Configuration Modal -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal">
+      <h3>⚙️ 旗舰大模型 API 接入配置</h3>
+      <p class="sub">初期推荐使用高级旗舰模型（如 Google 订阅套餐赠金支持的 <code>gemini-2.5-pro</code> 或 <code>deepseek-reasoner</code>）。保存后自动写入项目根目录 <code>.env</code>。</p>
+
+      <div class="quick-presets">
+        <button class="preset-btn" onclick="fillApiPreset('gemini')">✨ 一键填入 Google Gemini 官方端点 (套餐赠金)</button>
+        <button class="preset-btn" onclick="fillApiPreset('deepseek')">🐋 一键填入 DeepSeek 官方端点</button>
+      </div>
+
+      <div class="form-group">
+        <label>OpenAI 兼容接口地址 (LLM_API_BASE)</label>
+        <input type="text" id="cfgApiBase" placeholder="https://generativelanguage.googleapis.com/v1beta/openai" />
+      </div>
+      <div class="form-group">
+        <label>API 密钥 (LLM_API_KEY / Google AI Studio Key)</label>
+        <input type="password" id="cfgApiKey" placeholder="粘贴您的 AIzaSy... 或 sk-... 密钥" />
+      </div>
+      <div class="form-group">
+        <label>高级旗舰模型名称 (LLM_MODEL)</label>
+        <input type="text" id="cfgModel" placeholder="gemini-2.5-pro" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeConfigModal()">取消</button>
+        <button class="btn-submit" onclick="saveApiConfig()">💾 保存并激活旗舰模型</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentVehicleCategory = "ALL";
+    let currentPowertrain = "ALL";
+    let currentScene = "ALL";
+
+    // Bind pill groups
+    function bindPillGroup(containerId, setter) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll(".filter-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          container.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+          pill.classList.add("active");
+          setter(pill.getAttribute("data-val"));
+        });
+      });
+    }
+    bindPillGroup("vehicleCategoryGroup", val => currentVehicleCategory = val);
+    bindPillGroup("powertrainGroup", val => currentPowertrain = val);
+    bindPillGroup("sceneGroup", val => currentScene = val);
+
+    function setPillValue(containerId, val) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll(".filter-pill").forEach(p => {
+        if (p.getAttribute("data-val") === val) {
+          p.classList.add("active");
+        } else {
+          p.classList.remove("active");
+        }
+      });
+    }
+
+    // Presets
+    const PRESETS = {
+      1: {
+        q: "1. 汽车的转向机如果换了，转向机的技术参数没变，但是品牌换了，这种情况下需要做实验吗？\n2. 如果技术参数也变了，比如正常是打三圈半（3.5圈），现在变成三圈（3.0圈），这种情况下会对哪些实验参数、实验结果有影响呢？",
+        veh: "ALL", pwr: "ALL", scn: "SAMETYPE_EXEMPTION", sub: "steering_system"
+      },
+      2: {
+        q: "AEBS涉及好几个标准（如工信部GB/T 38186与交通部JT/T 1242及GB 7258-2026），这些标准对于行人突然横穿马路、自行车横穿马路这种情况的识别以及对车辆的要求是怎样的？必须在几秒内或多少米内刹停吗？不同标准之间有什么冲突？",
+        veh: "COMMERCIAL_TRUCK_N", pwr: "ALL", scn: "CROSS_MINISTRY_CONFLICT", sub: "abs_esc_aebs"
+      },
+      3: {
+        q: "汽车座椅强度实验分为静态和动态：对于静态的座椅强度来说，它要求正面受多少的力？或者受到什么样的动态冲击？在受力和冲击后必须达到什么标准才算保持座椅完整、结构强度和保持原有的功能？",
+        veh: "PASSENGER_M1", pwr: "ALL", scn: "STANDARD_LIMIT_TEST", sub: "seat_restraint_anchorage"
+      },
+      4: {
+        q: "重型商用车油耗问题：\n1. 我们通常的车型是42吨的5轴牵引车带挂车，以及69吨、49吨的带挂车牵引车，这三种情况下对油耗的要求是怎样的？\n2. 工信部GB 30510-2024与交通部JT/T 719-2025不同标准之间，实验方法有哪些差异？\n3. 实验结果和限值有哪些差异？",
+        veh: "COMMERCIAL_TRUCK_N", pwr: "ICE", scn: "CROSS_MINISTRY_CONFLICT", sub: "heavy_duty_fuel_consumption"
+      },
+      5: {
+        q: "假如我有一份重型商用车的制动报告（适用于GB 12676）。现在来了一辆新车，新车的轴距扩大了一些，轮胎从295/80R22.5换成了315/70R22.5。请问我的新车制动实验还需要重做吗？整车其他哪些实验项目会受轴距增加和换轮胎的影响需要重做？",
+        veh: "COMMERCIAL_TRUCK_N", pwr: "ICE", scn: "SAMETYPE_EXEMPTION", sub: "tire_rim"
+      }
+    };
+
+    function loadPreset(id) {
+      const p = PRESETS[id];
+      if (!p) return;
+      document.getElementById("questionInput").value = p.q;
+      currentVehicleCategory = p.veh;
+      currentPowertrain = p.pwr;
+      currentScene = p.scn;
+      setPillValue("vehicleCategoryGroup", p.veh);
+      setPillValue("powertrainGroup", p.pwr);
+      setPillValue("sceneGroup", p.scn);
+      document.getElementById("subsystemSelect").value = p.sub;
+      submitQuestion();
+    }
+
+    function switchTab(tabName) {
+      ["fu3", "clauses", "conflicts"].forEach(t => {
+        document.getElementById("tabBtn_" + t).classList.toggle("active", t === tabName);
+        document.getElementById("tabContent_" + t).style.display = (t === tabName) ? "flex" : "none";
+      });
+    }
+
+    // Lightweight Markdown + HTML Table Renderer
+    function renderMarkdown(md) {
+      if (!md) return "";
+      // Protect HTML tables first
+      const tables = [];
+      let text = md.replace(/<table[\s\S]*?<\/table>/gi, match => {
+        tables.push(match);
+        return `@@HTML_TABLE_${tables.length - 1}@@`;
+      });
+
+      // Escape non-table HTML tags except common inline formatting
+      text = text
+        .replace(/^### (.*$)/gm, "<h3>$1</h3>")
+        .replace(/^## (.*$)/gm, "<h2>$1</h2>")
+        .replace(/^# (.*$)/gm, "<h2>$1</h2>")
+        .replace(/^---$/gm, "<hr/>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+      // Parse Markdown pipe tables
+      const lines = text.split("\n");
+      const out = [];
+      let inMdTable = false;
+      let mdTableRows = [];
+      let inBlockquote = false;
+      let bqLines = [];
+
+      function flushMdTable() {
+        if (!mdTableRows.length) return;
+        let html = "<table>";
+        mdTableRows.forEach((r, idx) => {
+          if (idx === 1 && /^[\s|:\-]+$/.test(r)) return;
+          const cells = r.replace(/^\||\|$/g, "").split("|");
+          const tag = (idx === 0) ? "th" : "td";
+          html += "<tr>" + cells.map(c => `<${tag}>${c.trim()}</${tag}>`).join("") + "</tr>";
+        });
+        html += "</table>";
+        out.push(html);
+        mdTableRows = [];
+        inMdTable = false;
+      }
+
+      function flushBlockquote() {
+        if (!bqLines.length) return;
+        out.push("<blockquote>" + bqLines.join("<br/>") + "</blockquote>");
+        bqLines = [];
+        inBlockquote = false;
+      }
+
+      for (let line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith(">")) {
+          flushMdTable();
+          inBlockquote = true;
+          bqLines.push(trimmed.replace(/^>\s?/, ""));
+          continue;
+        } else if (inBlockquote) {
+          flushBlockquote();
+        }
+
+        if (trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.includes("|")) {
+          inMdTable = true;
+          mdTableRows.push(trimmed);
+          continue;
+        } else if (inMdTable) {
+          flushMdTable();
+        }
+
+        if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+          out.push(`<ul><li>${trimmed.slice(2)}</li></ul>`);
+        } else if (/^\d+[\.\)]\s+/.test(trimmed)) {
+          out.push(`<p style="margin-left:10px;">${trimmed}</p>`);
+        } else if (trimmed.startsWith("<h") || trimmed.startsWith("<hr") || trimmed.startsWith("@@HTML_TABLE_")) {
+          out.push(trimmed);
+        } else if (trimmed) {
+          out.push(`<p>${trimmed}</p>`);
+        }
+      }
+      flushBlockquote();
+      flushMdTable();
+
+      let finalHtml = out.join("\n").replace(/<\/ul>\n<ul>/g, "");
+      tables.forEach((tbl, idx) => {
+        finalHtml = finalHtml.replace(`@@HTML_TABLE_${idx}@@`, tbl);
+      });
+      return finalHtml;
+    }
+
+    async function loadMeta() {
+      try {
+        const res = await fetch("/api/meta");
+        const data = await res.json();
+        document.getElementById("statEditions").textContent = data.editions_count;
+        document.getElementById("statClauses").textContent = data.clauses_count.toLocaleString();
+        document.getElementById("statFu3").textContent = data.fu3_rules_count;
+        document.getElementById("statCitations").textContent = data.citations_count;
+
+        const sel = document.getElementById("subsystemSelect");
+        data.subsystems.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.tag;
+          opt.textContent = "📂 " + s.label_cn;
+          sel.appendChild(opt);
+        });
+
+        updateApiStatusUI(data.llm_config);
+        renderConflictsList(data.deep_conflicts || []);
+      } catch (e) {
+        console.error("Failed to load meta:", e);
+      }
+    }
+
+    function updateApiStatusUI(cfg) {
+      const dot = document.getElementById("apiStatusDot");
+      const txt = document.getElementById("apiStatusText");
+      document.getElementById("cfgApiBase").value = cfg.api_base || "";
+      document.getElementById("cfgModel").value = cfg.model || "gemini-2.5-pro";
+      if (cfg.has_api_key) {
+        dot.classList.add("online");
+        txt.textContent = `🧠 已激活: ${cfg.model} (${cfg.api_key_masked})`;
+      } else {
+        dot.classList.remove("online");
+        txt.textContent = `⚙️ 配置旗舰模型 API (当前: 本地法典直出)`;
+      }
+    }
+
+    function renderConflictsList(conflicts) {
+      document.getElementById("count_conflicts").textContent = conflicts.length;
+      const box = document.getElementById("tabContent_conflicts");
+      if (!conflicts.length) {
+        box.innerHTML = "<p style='color:var(--text-muted);'>暂无冲突预警</p>";
+        return;
+      }
+      box.innerHTML = conflicts.map(c => `
+        <div class="conflict-card">
+          <h4>🚨 ${c.id} | ${c.title}</h4>
+          <div style="font-size:11.5px; color:#94a3b8; margin-bottom:6px;">${c.category}</div>
+          <ul>
+            ${(c.findings || []).map(f => `<li>${f.replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("")}
+          </ul>
+          <div class="conflict-advice">💡 <strong>系统消解方案：</strong>${c.resolution_advice}</div>
+        </div>
+      `).join("");
+    }
+
+    async function submitQuestion() {
+      const q = document.getElementById("questionInput").value.trim();
+      if (!q) {
+        alert("请先输入或点选一个汽车法规问题！");
+        return;
+      }
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.innerHTML = "<span>⏳ 正在联查四层法规图谱与推演...</span>";
+
+      const answerBody = document.getElementById("answerBody");
+      answerBody.innerHTML = `
+        <div style="padding: 40px 20px; text-align: center; color: var(--accent-light);">
+          <h3>🔍 正在按您选定的领域维度执行四层法规连坐召回...</h3>
+          <p style="color: var(--text-muted); margin-top: 8px;">正在同步扫描《附3》285项视同法典、homologation.db 二维限值表及跨部委冲突雷达</p>
+        </div>
+      `;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: q,
+            vehicle_category: currentVehicleCategory,
+            powertrain_type: currentPowertrain,
+            query_scene: currentScene,
+            subsystem_tag: document.getElementById("subsystemSelect").value
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          answerBody.innerHTML = `<p style="color:var(--danger);">❌ 请求错误：${data.error}</p>`;
+          return;
+        }
+
+        const ev = data.evidence;
+        const meta = data.llm_meta;
+        const subTagsHtml = (ev.matched_subsystems || []).map(s => `<span class="meta-tag purple">📂 ${s.label_cn}</span>`).join("");
+        const usage = meta.usage || {};
+        const rTok = (usage.completion_tokens_details && usage.completion_tokens_details.reasoning_tokens) || 0;
+        const tokBadge = usage.total_tokens
+          ? `<span class="meta-tag blue">📊 Tokens: ${usage.total_tokens} (输入 ${usage.prompt_tokens} / 思考 ${rTok} / 输出 ${usage.completion_tokens})</span>`
+          : "";
+        const reasoningHtml = meta.reasoning_content
+          ? `<details style="margin-bottom:14px; background:rgba(15,23,42,0.7); border:1px solid #334155; border-radius:8px; padding:10px 14px;">
+               <summary style="cursor:pointer; font-size:13px; color:#38bdf8; font-weight:600;">💭 展开查看模型深度思考过程 (Chain-of-Thought · ${rTok} reasoning tokens)</summary>
+               <div style="margin-top:8px; font-size:12.5px; color:#94a3b8; white-space:pre-wrap;">${meta.reasoning_content}</div>
+             </details>`
+          : "";
+
+        const autoIssues = data.auto_detected_issues || [];
+        const autoAlertHtml = autoIssues.length > 0
+          ? `<div style="margin-bottom:14px; background:rgba(245,158,11,0.12); border:1px solid #f59e0b; border-radius:8px; padding:10px 14px; font-size:12.5px; color:#fde68a;">
+               <strong>⚠️ 后台探针自动捕获并记录了 ${autoIssues.length} 项潜在异常（已自动写入漏洞追踪账本）：</strong>
+               <ul style="margin:6px 0 0 18px;">
+                 ${autoIssues.map(it => `<li><code>${it.issue_id}</code> [${it.category}]：${it.symptom}</li>`).join("")}
+               </ul>
+             </div>`
+          : "";
+
+        const feedbackBarHtml = `
+          <div style="margin-top:20px; padding-top:12px; border-top:1px dashed #334155; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span style="font-size:12px; color:#94a3b8;">💡 后台已开启 5 项全自动漏洞探针；若您发现回答中存在条款串位、漏查或逻辑偏差，可一键记入账本：</span>
+            <button class="btn-config" onclick="promptNewIssue()" style="font-size:12px; padding:5px 12px; border-color:#f59e0b; color:#fde68a;">
+              🐛 记入漏洞 / 纠错账本
+            </button>
+          </div>
+        `;
+
+        answerBody.innerHTML = `
+          <div class="answer-meta-bar">
+            <span class="meta-tag">🚗 ${ev.vehicle_profile.label}</span>
+            <span class="meta-tag">⚡ ${ev.powertrain_profile.label}</span>
+            <span class="meta-tag blue">🎯 ${ev.scene_profile.label}</span>
+            ${subTagsHtml}
+            ${tokBadge}
+            <span class="meta-tag" style="margin-left:auto;">🧠 引擎: ${meta.model} (${meta.elapsed_ms} ms)</span>
+          </div>
+          ${autoAlertHtml}
+          ${reasoningHtml}
+          ${renderMarkdown(data.answer_markdown)}
+          ${feedbackBarHtml}
+        `;
+
+        // Render Right Pane Tab 1: Fu3 Rules
+        const fu3List = ev.matched_fu3_rules || [];
+        document.getElementById("count_fu3").textContent = fu3List.length;
+        document.getElementById("tabContent_fu3").innerHTML = fu3List.map(r => `
+          <div class="ev-card">
+            <div class="ev-card-header">
+              <span class="ev-title">⚖️ 《附3》${r.industry_label}：${r.title}</span>
+              <span class="ev-std-badge">${(r.cited_stds || []).join(" / ") || "通用条款"}</span>
+            </div>
+            <div class="ev-content">${r.raw_text}</div>
+          </div>
+        `).join("") || "<p style='color:var(--text-muted);'>未命中特定附3条款</p>";
+
+        // Render Right Pane Tab 2: Standard Clauses & HTML Tables
+        const clList = ev.matched_clauses || [];
+        document.getElementById("count_clauses").textContent = clList.length;
+        document.getElementById("tabContent_clauses").innerHTML = clList.map(c => `
+          <div class="ev-card">
+            <div class="ev-card-header">
+              <span class="ev-title">📜 ${c.standard_code} 条款 ${c.clause_id} ${c.clause_title || ""}</span>
+              <span class="ev-std-badge">${c.has_table ? "📊 含原版二维表" : c.standard_title}</span>
+            </div>
+            <div class="ev-content">${c.raw_text}</div>
+          </div>
+        `).join("") || "<p style='color:var(--text-muted);'>未命中特定国标条款</p>";
+
+        // Render Right Pane Tab 3: Conflicts
+        renderConflictsList(ev.matched_conflicts || []);
+
+      } catch (err) {
+        answerBody.innerHTML = `<p style="color:var(--danger);">❌ 网络或服务异常：${err}</p>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "<span>🚀 开始法规诊断</span>";
+      }
+    }
+
+    function openConfigModal() {
+      document.getElementById("configModal").classList.add("open");
+    }
+    function closeConfigModal() {
+      document.getElementById("configModal").classList.remove("open");
+    }
+    function fillApiPreset(type) {
+      if (type === "gemini") {
+        document.getElementById("cfgApiBase").value = "https://generativelanguage.googleapis.com/v1beta/openai";
+        document.getElementById("cfgModel").value = "gemini-2.5-pro";
+      } else if (type === "deepseek") {
+        document.getElementById("cfgApiBase").value = "https://api.deepseek.com/v1";
+        document.getElementById("cfgModel").value = "deepseek-reasoner";
+      }
+    }
+    async function saveApiConfig() {
+      const api_base = document.getElementById("cfgApiBase").value.trim();
+      const api_key = document.getElementById("cfgApiKey").value.trim();
+      const model = document.getElementById("cfgModel").value.trim();
+      const res = await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ api_base, api_key, model })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        updateApiStatusUI(data.llm_config);
+        closeConfigModal();
+      }
+    }
+
+    async function openIssuesModal() {
+      const res = await fetch("/api/issues");
+      const data = await res.json();
+      const list = data.issues || [];
+      const html = list.map(it => `
+        <div style="background:rgba(15,23,42,0.8); border:1px solid #334155; border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:12.5px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <strong>${it.issue_id} · <span style="color:${it.status==='FIXED'?'#34d399':'#f87171'}">[${it.status}]</span> <code>${it.category}</code></strong>
+            <span style="color:#94a3b8;">${it.timestamp} (${it.source})</span>
+          </div>
+          <div style="color:#cbd5e1; margin-bottom:4px;"><strong>触发问题：</strong>${it.trigger_question}</div>
+          <div style="color:#fca5a5; margin-bottom:4px;"><strong>症状：</strong>${it.symptom}</div>
+          <div style="color:#93c5fd; margin-bottom:4px;"><strong>根因：</strong>${it.root_cause}</div>
+          <div style="color:#a7f3d0;"><strong>修复措施：</strong>${it.fix_action}</div>
+        </div>
+      `).join("");
+      const win = window.open("", "_blank", "width=880,height=720");
+      win.document.write(`
+        <html><head><title>🐛 漏洞与逻辑纠错自动追踪账本</title></head>
+        <body style="background:#0f172a; color:#f8fafc; font-family:sans-serif; padding:20px;">
+          <h2>🐛 法规问答系统 Bug、检索缺口与逻辑漏洞自动追踪账本 (共 ${data.total_count} 项：已修复 ${data.fixed_count} / 待处理 ${data.open_count})</h2>
+          <p style="color:#94a3b8; font-size:13px;">底层同步文件：<code>knowledge_base/operations/qa_bug_and_logic_ledger.jsonl</code> & <code>docs/QA_BUG_AND_LOGIC_TRACKER.md</code></p>
+          ${html}
+        </body></html>
+      `);
+    }
+
+    async function promptNewIssue() {
+      const q = document.getElementById("questionInput").value.trim() || "当前对话提问";
+      const symptom = window.prompt("第一步：请输入原回答中需要纠正的地方（如条款串位、漏查、判据偏差）：");
+      if (!symptom) return;
+      const expert_ground_truth = window.prompt("第二步：请输入您判定的【真实答案 / 正确法规口径】（填写后将立即热注入知识库，后续同类提问实时采纳！）：") || "";
+      const res = await fetch("/api/issues", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "USER_EXPERT_CORRECTION",
+          category: "EXPERT_GROUND_TRUTH_CORRECTION",
+          severity: "HIGH",
+          trigger_question: q,
+          symptom: symptom,
+          root_cause: "专家在网页端核验回答时提交真实答案纠偏",
+          expert_ground_truth: expert_ground_truth
+        })
+      });
+      const data = await res.json();
+      if (data.ok && data.issue) {
+        window.alert(`✅ 已成功记入账本并热注入记忆库！编号：${data.issue.issue_id}\n状态：${data.issue.status}\n• 后续针对该领域的提问将自动调用您提供的真实答案\n• 同时已同步更新 docs/QA_BUG_AND_LOGIC_TRACKER.md`);
+      }
+    }
+
+    loadMeta();
+  </script>
+</body>
+</html>
