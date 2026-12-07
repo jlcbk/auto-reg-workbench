@@ -14,11 +14,11 @@ if str(ENGINE_DIR) not in sys.path:
 
 import api_server  # noqa: E402
 import qa_issue_tracker  # noqa: E402
-from build_gonggao_sametype_matrix import (  # noqa: E402
+from domain_types import (  # noqa: E402
+    FU3_KEY_RE,
     LEGACY_TO_LATEST_SUBITEM_MAP,
     to_industry_item_label,
 )
-from domain_types import FU3_KEY_RE  # noqa: E402
 from ingest_and_audit_regulations import normalize_substantive_content  # noqa: E402
 
 

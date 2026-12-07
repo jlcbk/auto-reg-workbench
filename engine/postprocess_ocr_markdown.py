@@ -21,7 +21,86 @@ from pathlib import Path
 from typing import Any
 
 from compile_inbox_incremental import OPS_DIR, extract_citations, fix_text_artifacts
-from repair_c_and_b_standards import segment_clauses_relaxed
+
+RELAXED_CLAUSE_RE = re.compile(
+    r"^(?:(前言|引言|参考文献|附录\s*[A-Z](?:\s*[（(][^）)]+[）)])?)|([A-Z]\.\d+(?:\.\d+)*|\d+(?:\.\d+){1,4})|(\d{1,2})\s+([\u4e00-\u9fff]{2,20}))\s*(.*)$"
+)
+
+
+def segment_clauses_relaxed(full_md: str, std_code: str) -> list[dict[str, Any]]:
+    """国标条款切分器：支持多级编号（4.1/4.1.2/A.2.1）、过滤单位行与伪标题。"""
+    lines = full_md.splitlines()
+    clauses: list[dict[str, Any]] = []
+    cur_id = "0"
+    cur_title = "封面与前置信息"
+    cur_buf: list[str] = []
+    in_table = False
+
+    def flush() -> None:
+        nonlocal cur_buf
+        body = fix_text_artifacts("\n".join(cur_buf))
+        if body:
+            clauses.append({"clause_id": cur_id, "title": cur_title, "raw_text": body})
+        cur_buf = []
+
+    for ln in lines:
+        s = ln.strip()
+        if s.startswith("<table"):
+            in_table = True
+        if in_table:
+            cur_buf.append(ln)
+            if "</table>" in s:
+                in_table = False
+            continue
+
+        m = RELAXED_CLAUSE_RE.match(s)
+        is_new = False
+        new_id = ""
+        new_title = ""
+        if m:
+            special, multi_id, top_num, top_title, rest = (
+                m.group(1),
+                m.group(2),
+                m.group(3),
+                m.group(4),
+                (m.group(5) or "").strip(),
+            )
+            if special:
+                is_new = True
+                new_id = re.sub(r"\s+", "", special)[:16]
+                new_title = rest or special
+            elif top_num and top_title:
+                if 1 <= int(top_num) <= 25 and not re.search(r"[。；;，,]", top_title):
+                    is_new = True
+                    new_id = top_num
+                    new_title = top_title
+            elif multi_id:
+                first_part = multi_id.split(".")[0]
+                if (first_part.isdigit() and 1 <= int(first_part) <= 25) or re.match(r"^[A-Z]$", first_part):
+                    if not re.match(
+                        r"^(km/h|m/s|mm|cm|kg|kPa|MPa|N|dB|%|℃|s|min|h|L|kW|V|A|~|～|-|—|×|±|\))",
+                        rest,
+                        re.I,
+                    ):
+                        if not re.match(r"^\d+\.\d+\s*$", s):
+                            is_new = True
+                            new_id = multi_id
+                            new_title = (
+                                rest[:48] if (rest and len(rest) <= 48 and not re.search(r"[。；;]", rest)) else ""
+                            )
+
+        if is_new:
+            flush()
+            cur_id = new_id
+            cur_title = new_title
+            cur_buf = [ln]
+        else:
+            cur_buf.append(ln)
+
+    flush()
+    if not clauses:
+        clauses.append({"clause_id": "1", "title": std_code, "raw_text": fix_text_artifacts(full_md)})
+    return clauses
 
 WATERMARK_LINE_RES = [
     re.compile(r"^.*使用方[:：].*$"),
