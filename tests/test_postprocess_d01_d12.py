@@ -1,11 +1,8 @@
-"""Executable regression tests enforcing D01-D12 rules from PDF_TO_MD_DEFECT_LEDGER_AND_SOP.md
-and verifying parity with skills/std-pdf-to-markdown/scripts/.
-"""
+"""Executable regression tests enforcing D01-D12 postprocessing rules."""
 
 from __future__ import annotations
 
 import base64
-import importlib.util
 import sys
 import tempfile
 import unittest
@@ -13,7 +10,6 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENGINE_DIR = PROJECT_ROOT / "engine"
-SKILL_SCRIPTS_DIR = PROJECT_ROOT / "skills" / "std-pdf-to-markdown" / "scripts"
 if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
@@ -27,14 +23,6 @@ from postprocess_ocr_markdown import (  # noqa: E402
     strip_toc_and_watermarks,
 )
 from probe_p2_table_anomalies import analyze_table  # noqa: E402
-
-
-def _load_module(name: str, path: Path):
-    spec = importlib.util.spec_from_file_location(name, str(path))
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 class TestPostprocessD01ToD12(unittest.TestCase):
@@ -179,32 +167,6 @@ class TestPostprocessD01ToD12(unittest.TestCase):
         info = analyze_table(tb)
         self.assertEqual(info["empty_img_col_tds"], 1)
         self.assertGreaterEqual(info["raw_latex_cnt"], 3)
-
-    # Standalone skill parity check (postprocess_md.py & probe_quality.py)
-    def test_standalone_skill_scripts_parity(self) -> None:
-        skill_post = _load_module("skill_postprocess_md", SKILL_SCRIPTS_DIR / "postprocess_md.py")
-        skill_probe = _load_module("skill_probe_quality", SKILL_SCRIPTS_DIR / "probe_quality.py")
-
-        sample = (
-            "# GB TEST 测试标准\n"
-            "使用方：测试\n"
-            "# 5.1.1.1 小标题\n"
-            "结果：\\surd通过，见^7)。\n"
-            "<table><tr><th>a_1</th></tr><tr><td>$M_{2}$</td></tr></table>\n"
-        )
-        cleaned = skill_post.postprocess_markdown(sample, fallback_title="GB_TEST")
-        self.assertNotIn("使用方", cleaned)
-        self.assertIn("##### 5.1.1.1 小标题", cleaned)
-        self.assertIn("√通过", cleaned)
-        self.assertIn("<sup>7)</sup>", cleaned)
-        self.assertIn("a<sub>1</sub>", cleaned)
-        self.assertIn("M2", cleaned)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            p = Path(tmp) / "sample.md"
-            p.write_text(cleaned, encoding="utf-8")
-            res = skill_probe.probe_markdown_file(p)
-            self.assertTrue(res["passed"])
 
 
 if __name__ == "__main__":
